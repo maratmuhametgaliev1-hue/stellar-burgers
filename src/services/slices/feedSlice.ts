@@ -1,22 +1,12 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+
+import { getFeedsApi } from '../../utils/burger-api';
 
 import type { TOrder } from '../../utils/types';
-import type { PayloadAction } from '@reduxjs/toolkit';
 
-export const feedActions = {
-  wsInit: 'feed/wsInit',
-  wsDisconnect: 'feed/wsDisconnect',
-  onOpen: 'feed/onOpen',
-  onClose: 'feed/onClose',
-  onError: 'feed/onError',
-  onMessage: 'feed/onMessage',
-};
-
-export const wsConnect = (url: string): { type: string; payload: string } => ({
-  type: feedActions.wsInit,
-  payload: url,
+export const fetchFeeds = createAsyncThunk('feed/fetchFeeds', async () => {
+  return await getFeedsApi();
 });
-export const wsDisconnect = (): { type: string } => ({ type: feedActions.wsDisconnect });
 
 type TFeedState = {
   orders: TOrder[];
@@ -25,6 +15,7 @@ type TFeedState = {
   isLoading: boolean;
   error: string | null;
 };
+
 const initialState: TFeedState = {
   orders: [],
   total: 0,
@@ -36,27 +27,23 @@ const initialState: TFeedState = {
 export const feedSlice = createSlice({
   name: 'feed',
   initialState,
-  reducers: {
-    onOpen: (state) => {
-      state.isLoading = true;
-      state.error = null;
-    },
-    onClose: (state) => {
-      state.isLoading = false;
-    },
-    onError: (state, action: PayloadAction<string>) => {
-      state.isLoading = false;
-      state.error = action.payload;
-    },
-    onMessage: (
-      state,
-      action: PayloadAction<{ orders: TOrder[]; total: number; totalToday: number }>
-    ) => {
-      state.orders = action.payload.orders;
-      state.total = action.payload.total;
-      state.totalToday = action.payload.totalToday;
-      state.isLoading = false;
-    },
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchFeeds.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchFeeds.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.orders = action.payload.orders;
+        state.total = action.payload.total;
+        state.totalToday = action.payload.totalToday;
+      })
+      .addCase(fetchFeeds.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.error.message ?? 'Ошибка загрузки ленты';
+      });
   },
 });
 

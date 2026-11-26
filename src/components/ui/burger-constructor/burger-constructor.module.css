@@ -7,11 +7,23 @@
 }
 
 .elements {
-  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 464px;
   margin: 0;
   padding: 0;
-  overflow-y: scroll;
+  padding-right: 8px;
+  overflow-y: auto;
   list-style-type: none;
+}
+
+.elements::-webkit-scrollbar {
+  width: 8px;
+}
+
+.elements::-webkit-scrollbar-track {
+  background: #2f2f37;
 }
 
 .total {

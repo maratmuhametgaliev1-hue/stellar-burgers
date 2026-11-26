@@ -1,23 +1,11 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+
+import { getOrdersApi } from '../../utils/burger-api';
 
 import type { TOrder } from '../../utils/types';
-import type { PayloadAction } from '@reduxjs/toolkit';
 
-export const profileOrdersActions = {
-  wsInit: 'profileOrders/wsInit',
-  wsDisconnect: 'profileOrders/wsDisconnect',
-  onOpen: 'profileOrders/onOpen',
-  onClose: 'profileOrders/onClose',
-  onError: 'profileOrders/onError',
-  onMessage: 'profileOrders/onMessage',
-};
-
-export const wsProfileConnect = (url: string): { type: string; payload: string } => ({
-  type: profileOrdersActions.wsInit,
-  payload: url,
-});
-export const wsProfileDisconnect = (): { type: string } => ({
-  type: profileOrdersActions.wsDisconnect,
+export const fetchProfileOrders = createAsyncThunk('profileOrders/fetch', async () => {
+  return await getOrdersApi();
 });
 
 type TProfileOrdersState = {
@@ -25,27 +13,31 @@ type TProfileOrdersState = {
   isLoading: boolean;
   error: string | null;
 };
-const initialState: TProfileOrdersState = { orders: [], isLoading: false, error: null };
+
+const initialState: TProfileOrdersState = {
+  orders: [],
+  isLoading: false,
+  error: null,
+};
 
 export const profileOrdersSlice = createSlice({
   name: 'profileOrders',
   initialState,
-  reducers: {
-    onOpen: (state) => {
-      state.isLoading = true;
-      state.error = null;
-    },
-    onClose: (state) => {
-      state.isLoading = false;
-    },
-    onError: (state, action: PayloadAction<string>) => {
-      state.isLoading = false;
-      state.error = action.payload;
-    },
-    onMessage: (state, action: PayloadAction<{ orders: TOrder[] }>) => {
-      state.orders = action.payload.orders;
-      state.isLoading = false;
-    },
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchProfileOrders.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchProfileOrders.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.orders = action.payload;
+      })
+      .addCase(fetchProfileOrders.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.error.message ?? 'Ошибка загрузки истории';
+      });
   },
 });
 

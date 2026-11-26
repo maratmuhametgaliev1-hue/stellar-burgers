@@ -11,21 +11,21 @@ import {
 import { selectProfileOrders } from '../../services/slices/profileOrdersSlice';
 import { useAppDispatch, useAppSelector } from '../../services/store';
 
-import type { TIngredient } from '../../utils/types';
+import type { TIngredient, TOrder } from '../../utils/types';
 
 export const OrderInfo = (): React.JSX.Element => {
   const { number } = useParams<{ number: string }>();
   const dispatch = useAppDispatch();
 
-  const ingredients = useAppSelector(selectIngredients);
-  const feedOrders = useAppSelector(selectFeedOrders);
-  const profileOrders = useAppSelector(selectProfileOrders);
-  const currentOrder = useAppSelector(selectCurrentOrder);
+  const ingredients: TIngredient[] = useAppSelector(selectIngredients);
+  const feedOrders: TOrder[] = useAppSelector(selectFeedOrders);
+  const profileOrders: TOrder[] = useAppSelector(selectProfileOrders);
+  const currentOrder: TOrder | null = useAppSelector(selectCurrentOrder);
 
   const orderFromStore = useMemo(() => {
     return (
-      feedOrders.find((o) => o.number === Number(number)) ??
-      profileOrders.find((o) => o.number === Number(number)) ??
+      feedOrders.find((o: TOrder) => o.number === Number(number)) ??
+      profileOrders.find((o: TOrder) => o.number === Number(number)) ??
       currentOrder
     );
   }, [feedOrders, profileOrders, currentOrder, number]);
@@ -45,9 +45,9 @@ export const OrderInfo = (): React.JSX.Element => {
     type TIngredientsWithCount = Record<string, TIngredient & { count: number }>;
 
     const ingredientsInfo = orderData.ingredients.reduce(
-      (acc: TIngredientsWithCount, item) => {
+      (acc: TIngredientsWithCount, item: string) => {
         if (!acc[item]) {
-          const ingredient = ingredients.find((ing) => ing._id === item);
+          const ingredient = ingredients.find((ing: TIngredient) => ing._id === item);
           if (ingredient) acc[item] = { ...ingredient, count: 1 };
         } else {
           acc[item].count++;
@@ -58,7 +58,7 @@ export const OrderInfo = (): React.JSX.Element => {
     );
 
     const total = Object.values(ingredientsInfo).reduce(
-      (acc, item) => acc + item.price * item.count,
+      (acc: number, item) => acc + item.price * item.count,
       0
     );
 
@@ -67,5 +67,15 @@ export const OrderInfo = (): React.JSX.Element => {
 
   if (!orderInfo) return <Preloader />;
 
-  return <OrderInfoUI orderInfo={orderInfo} />;
+  return (
+    <>
+      <p
+        className="text text_type_digits-default"
+        style={{ textAlign: 'center', marginBottom: '20px' }}
+      >
+        #{number?.padStart(6, '0')}
+      </p>
+      <OrderInfoUI orderInfo={orderInfo} />
+    </>
+  );
 };

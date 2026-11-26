@@ -59,7 +59,19 @@ const App = (): React.JSX.Element => {
       <Routes location={background ?? location}>
         <Route path="/" element={<ConstructorPage />} />
         <Route path="/feed" element={<Feed />} />
-        <Route path="/ingredients/:id" element={<IngredientDetails />} />
+
+        <Route
+          path="/ingredients/:id"
+          element={
+            <div className={styles.detailPageWrap}>
+              <p className={`text text_type_main-large ${styles.detailHeader}`}>
+                Детали ингредиента
+              </p>
+              <IngredientDetails />
+            </div>
+          }
+        />
+
         <Route path="/feed/:number" element={<OrderInfo />} />
 
         <Route
@@ -136,7 +148,7 @@ const App = (): React.JSX.Element => {
           <Route
             path="/feed/:number"
             element={
-              <Modal title="Информация о заказе" onClose={handleModalClose}>
+              <Modal title="" onClose={handleModalClose}>
                 <OrderInfo />
               </Modal>
             }
@@ -144,7 +156,7 @@ const App = (): React.JSX.Element => {
           <Route
             path="/profile/orders/:number"
             element={
-              <Modal title="Информация о заказе" onClose={handleModalClose}>
+              <Modal title="" onClose={handleModalClose}>
                 <OrderInfo />
               </Modal>
             }
