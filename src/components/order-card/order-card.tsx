@@ -2,8 +2,14 @@ import { OrderCardUI } from '@ui';
 import { memo, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 
+import {
+  selectIngredients,
+  selectIngredientsLoading,
+} from '../../services/slices/ingredientsSlice';
+import { useAppSelector } from '../../services/store';
+
+import type { TIngredient } from '../../utils/types';
 import type { OrderCardProps } from './type';
-import type { TIngredient } from '@utils-types';
 
 const maxIngredients = 6;
 
@@ -12,11 +18,13 @@ export const OrderCard = memo(function OrderCard({
 }: OrderCardProps): React.JSX.Element | null {
   const location = useLocation();
 
-  // TODO: Взять переменную из стора
-  const ingredients: TIngredient[] = [];
+  const ingredients = useAppSelector(selectIngredients);
+  const isIngredientsLoading = useAppSelector(selectIngredientsLoading);
 
   const orderInfo = useMemo(() => {
-    if (!ingredients.length) return null;
+    if (isIngredientsLoading || !ingredients.length) {
+      return null;
+    }
 
     const ingredientsInfo = order.ingredients.reduce(
       (acc: TIngredient[], item: string) => {
@@ -37,6 +45,7 @@ export const OrderCard = memo(function OrderCard({
         : 0;
 
     const date = new Date(order.createdAt);
+
     return {
       ...order,
       ingredientsInfo,
@@ -45,7 +54,13 @@ export const OrderCard = memo(function OrderCard({
       total,
       date,
     };
-  }, [order, ingredients]);
+  }, [order, ingredients, isIngredientsLoading]);
+
+  if (isIngredientsLoading) {
+    return (
+      <div className="text text_type_main-default p-4">Загрузка ингредиентов...</div>
+    );
+  }
 
   if (!orderInfo) return null;
 
