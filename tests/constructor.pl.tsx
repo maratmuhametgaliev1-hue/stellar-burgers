@@ -14,8 +14,7 @@ const ingredientCard = (page: Page, name: string) =>
   page
     .getByRole('listitem')
     .filter({ hasText: name })
-    .filter({ has: page.getByRole('button', { name: 'Добавить' }) })
-    .first();
+    .filter({ has: page.getByRole('button', { name: 'Добавить' }) });
 
 test.describe('Страница конструктора бургера', () => {
   test.beforeEach(async ({ page, context }) => {
@@ -39,7 +38,7 @@ test.describe('Страница конструктора бургера', () => 
     });
 
     await page.goto('/');
-    await expect(page.getByText(bunName).first()).toBeVisible();
+    await expect(page.getByText(bunName)).toBeVisible();
   });
 
   test('Добавляет булку из списка ингредиентов в конструктор', async ({ page }) => {
@@ -66,7 +65,7 @@ test.describe('Страница конструктора бургера', () => 
   test('Открывает модальное окно с описанием выбранного ингредиента', async ({
     page,
   }) => {
-    await page.locator(`a[href="/ingredients/${bunId}"]`).first().click();
+    await page.locator(`a[href="/ingredients/${bunId}"]`).click();
 
     const modal = page.locator('#modals');
 
@@ -75,7 +74,7 @@ test.describe('Страница конструктора бургера', () => 
   });
 
   test('Закрывает модальное окно ингредиента по клику на крестик', async ({ page }) => {
-    await page.locator(`a[href="/ingredients/${bunId}"]`).first().click();
+    await page.locator(`a[href="/ingredients/${bunId}"]`).click();
 
     const modal = page.locator('#modals');
 
@@ -87,7 +86,7 @@ test.describe('Страница конструктора бургера', () => 
   test('Показывает в модальном окне данные именно выбранного ингредиента', async ({
     page,
   }) => {
-    await page.locator(`a[href="/ingredients/${mainId}"]`).first().click();
+    await page.locator(`a[href="/ingredients/${mainId}"]`).click();
 
     const modal = page.locator('#modals');
 
@@ -99,7 +98,7 @@ test.describe('Страница конструктора бургера', () => 
   test('Закрывает модальное окно ингредиента по клику на оверлей', async ({
     page,
   }) => {
-    await page.locator(`a[href="/ingredients/${bunId}"]`).first().click();
+    await page.locator(`a[href="/ingredients/${bunId}"]`).click();
 
     const modal = page.locator('#modals');
     const overlay = modal.locator('div[class*="overlay"]').last();
@@ -137,6 +136,7 @@ test.describe('Страница конструктора бургера', () => 
     await expect(
       burgerConstructor.getByText('Выберите булки').first()
     ).toBeVisible();
+    
     await expect(
       burgerConstructor.getByText('Выберите начинку')
     ).toBeVisible();
