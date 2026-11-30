@@ -10,10 +10,7 @@ const constructor = (page: Page) =>
     .locator('section')
     .filter({ has: page.getByRole('button', { name: 'Оформить заказ' }) });
 
-const ingredientCard = (
-  page: Page,
-  name: string
-) =>
+const ingredientCard = (page: Page, name: string) =>
   page
     .getByRole('listitem')
     .filter({ hasText: name })
@@ -22,15 +19,17 @@ const ingredientCard = (
 
 test.describe('Страница конструктора бургера', () => {
   test.beforeEach(async ({ page, context }) => {
-    await page.routeFromHAR('tests/hars/ingredients.har');
-    await page.routeFromHAR('tests/hars/user.har');
-    await page.routeFromHAR('tests/hars/order.har');
+    await page.routeFromHAR('tests/hars/ingredients.har', {
+      url: '**/api/ingredients',
+    });
+    await page.routeFromHAR('tests/hars/user.har', { url: '**/api/auth/user' });
+    await page.routeFromHAR('tests/hars/order.har', { url: '**/api/orders' });
 
     await context.addCookies([
       {
         name: 'accessToken',
         value: 'Bearer fake-access-token',
-        domain: '127.0.0.1',
+        domain: 'localhost',
         path: '/',
       },
     ]);
@@ -136,7 +135,7 @@ test.describe('Страница конструктора бургера', () => 
     await expect(orderModal.getByText('12345', { exact: true })).toBeVisible();
 
     await expect(
-      burgerConstructor.getByText('Выберите булки')
+      burgerConstructor.getByText('Выберите булки').first()
     ).toBeVisible();
     await expect(
       burgerConstructor.getByText('Выберите начинку')
