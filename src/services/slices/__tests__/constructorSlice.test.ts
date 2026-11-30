@@ -52,8 +52,10 @@ describe('Редьюсер burgerConstructor', () => {
   test('Добавляет булку в конструктор', () => {
     const state = reducer(undefined, addConstructorItems(bun));
 
-    expect(state.bun).toMatchObject(bun);
-    expect(state.bun?.id).toEqual(expect.any(String));
+    expect(state.bun).toMatchObject({
+      ...bun,
+      id: expect.any(String) as string,
+    });
     expect(state.constructorItems).toEqual([]);
   });
 

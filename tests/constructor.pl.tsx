@@ -9,7 +9,7 @@ const constructor = (page: Page) =>
   page
     .locator('section')
     .filter({ has: page.getByRole('button', { name: 'Оформить заказ' }) });
-
+    
 const ingredientCard = (page: Page, name: string) =>
   page
     .getByRole('listitem')
@@ -111,6 +111,9 @@ test.describe('Страница конструктора бургера', () => 
   test('Создаёт заказ, показывает его номер и очищает конструктор', async ({
     page,
   }) => {
+    await page.reload();
+    await expect(page.getByText(bunName)).toBeVisible();
+
     await ingredientCard(page, bunName)
       .getByRole('button', { name: 'Добавить' })
       .click();
